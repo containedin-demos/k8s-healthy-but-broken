@@ -1,0 +1,130 @@
+# The shop in its healthy state. ConfigMaps shop-code and web-content are made from
+# shop.py, nginx.conf and index.html (see run.py, or "By hand" in README.md).
+#
+#   web       Deployment  nginx: the page; /api/ -> api, /checkout/ and /orders/ -> checkout
+#   api       Deployment  catalog and baskets
+#   checkout  Deployment  orders
+#   cart-db   StatefulSet Redis, one volume: baskets and orders
+apiVersion: v1
+kind: Secret
+metadata: { name: cart-db, namespace: shop }
+stringData: { password: "first-7c1e0b" }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: cart-db, namespace: shop }
+spec:
+  serviceName: cart-db
+  replicas: 1
+  selector: { matchLabels: { app: cart-db } }
+  template:
+    metadata: { labels: { app: cart-db } }
+    spec:
+      containers:
+        - name: redis
+          image: redis:8-alpine
+          args: ["--requirepass", "$(REDIS_PASSWORD)", "--appendonly", "yes", "--dir", "/data"]
+          env:
+            - { name: REDIS_PASSWORD, valueFrom: { secretKeyRef: { name: cart-db, key: password } } }
+          ports: [{ containerPort: 6379 }]
+          readinessProbe: { tcpSocket: { port: 6379 }, periodSeconds: 2 }
+          resources: { requests: { cpu: 50m, memory: 64Mi } }
+          volumeMounts: [{ name: data, mountPath: /data }]
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: { requests: { storage: 1Gi } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: cart-db, namespace: shop }
+spec:
+  selector: { app: cart-db }
+  ports: [{ port: 6379 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: api, namespace: shop }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: api } }
+  template:
+    metadata: { labels: { app: api, tier: backend } }
+    spec:
+      containers:
+        - name: api
+          image: python:3.13-alpine
+          command: [python, /app/shop.py]
+          env:
+            - { name: ROLE, value: api }
+            - { name: REDIS_PASSWORD, valueFrom: { secretKeyRef: { name: cart-db, key: password } } }
+          ports: [{ containerPort: 8080 }]
+          readinessProbe: { httpGet: { path: /readyz, port: 8080 }, periodSeconds: 2, timeoutSeconds: 3 }
+          resources: { requests: { cpu: 50m, memory: 32Mi } }
+          volumeMounts: [{ name: code, mountPath: /app }]
+      volumes: [{ name: code, configMap: { name: shop-code } }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: api, namespace: shop }
+spec:
+  selector: { app: api }
+  ports: [{ port: 8080 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: checkout, namespace: shop }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: checkout } }
+  template:
+    metadata: { labels: { app: checkout, tier: backend } }
+    spec:
+      containers:
+        - name: checkout
+          image: python:3.13-alpine
+          command: [python, /app/shop.py]
+          env:
+            - { name: ROLE, value: checkout }
+            - { name: REDIS_PASSWORD, valueFrom: { secretKeyRef: { name: cart-db, key: password } } }
+          ports: [{ containerPort: 8080 }]
+          readinessProbe: { httpGet: { path: /healthz, port: 8080 }, periodSeconds: 2 }
+          resources: { requests: { cpu: 50m, memory: 32Mi } }
+          volumeMounts: [{ name: code, mountPath: /app }]
+      volumes: [{ name: code, configMap: { name: shop-code } }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: checkout, namespace: shop }
+spec:
+  selector: { app: checkout }
+  ports: [{ port: 8080 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: web, namespace: shop }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: web } }
+  template:
+    metadata: { labels: { app: web, tier: frontend } }
+    spec:
+      containers:
+        - name: web
+          image: nginx:alpine
+          ports: [{ containerPort: 80 }]
+          readinessProbe: { httpGet: { path: /healthz, port: 80 }, periodSeconds: 2 }
+          resources: { requests: { cpu: 50m, memory: 32Mi } }
+          volumeMounts:
+            - { name: content, mountPath: /etc/nginx/conf.d/default.conf, subPath: nginx.conf }
+            - { name: content, mountPath: /usr/share/nginx/html/index.html, subPath: index.html }
+      volumes: [{ name: content, configMap: { name: web-content } }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: web, namespace: shop }
+spec:
+  type: NodePort
+  selector: { app: web }
+  ports: [{ port: 80, nodePort: 30080 }]

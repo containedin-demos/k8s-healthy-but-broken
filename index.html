@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>The shop</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f8fafc;color:#0f172a}
+header{background:#0f172a;color:#fff;padding:1.1rem 2rem;font-size:1.25rem;font-weight:600}
+main{max-width:60rem;margin:1.5rem auto;padding:0 1.5rem}
+#products{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.card,#basket{background:#fff;border:1px solid #e2e8f0;border-radius:.75rem;padding:1.1rem}
+.card b{display:block;margin-bottom:.5rem}#basket{margin-top:1rem}
+button{font:inherit;padding:.4rem .9rem;border-radius:.5rem;border:1px solid #0f172a;background:#0f172a;color:#fff}
+.bad{color:#991b1b;font-weight:600}.ok{color:#166534;font-weight:600}
+</style></head><body><header>The shop</header><main>
+<div id="products"></div>
+<div id="basket"><b>Your basket</b><p id="items">loading…</p>
+<button id="order">Place the order</button><p id="result"></p></div></main>
+<script>
+const $=i=>document.getElementById(i), q=new URLSearchParams(location.search);
+let cart=q.get("cart")||localStorage.cart||(localStorage.cart=Math.random().toString(36).slice(2));
+const call=async(m,u)=>{const r=await fetch(u,{method:m});let b={};try{b=await r.json()}catch(e){}return[r.status,b]};
+async function show(){const[s,b]=await call("GET","/api/cart/"+cart);
+  const l=Object.entries(b.items||{}).map(([k,n])=>n+" × "+k).join(", ");
+  $("items").textContent=s!==200?"basket unavailable (HTTP "+s+")":l||"empty";}
+(async()=>{const[s,b]=await call("GET","/api/catalog.json");
+  if(s!==200){$("products").innerHTML='<p class="bad">The catalog is unavailable (HTTP '+s+')</p>';}
+  else for(const p of b.items){const c=document.createElement("div");c.className="card";
+    c.innerHTML="<b></b><p></p><button>Add to basket</button>";c.children[0].textContent=p.name;
+    c.children[1].textContent="$"+p.price;c.children[2].onclick=async()=>{await call("POST","/api/cart/"+cart+"/"+p.sku);show()};
+    $("products").append(c);}
+  show();})();
+$("order").onclick=async()=>{const[s,b]=await call("POST","/checkout/"+cart);
+  $("result").className=s===201?"ok":"bad";
+  $("result").textContent=s===201?"Order "+b.order+" placed, $"+b.total:"The order failed: "+(b.error||"no answer")+" (HTTP "+s+")";show();};
+</script></body></html>

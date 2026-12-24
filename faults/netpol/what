@@ -1,0 +1,1 @@
+Two NetworkPolicies were added, one for api and one for checkout. Both admit traffic from pods labelled app=frontend; the web pods are labelled app=web. Requests from web to api and to checkout are dropped, while every pod stays Ready.

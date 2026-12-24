@@ -1,0 +1,1 @@
+cart-db was killed while writing. Its append-only file ends in a block of zero bytes, so Redis refuses to start, and api, which needs cart-db to be ready, is out of its Service. The baskets are intact in the file, before the zeros.

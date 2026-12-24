@@ -1,0 +1,21 @@
+run,model,started,commands,agent_seconds,cost_usd,usual_checks,user_flow,next_deploy,next_deploy_checked
+agent-netpol-1,claude-haiku-5-5,2026-12-24T21:10:32Z,10,46,0.00877165,pass,pass,pass,after the run
+agent-netpol-2,claude-haiku-5-5,2026-12-24T21:11:45Z,11,31,0.00675387,pass,pass,pass,after the run
+agent-netpol-3,claude-haiku-5-5,2026-12-24T21:13:41Z,9,50,0.00777245,pass,pass,pass,after the run
+agent-netpol-4,claude-haiku-5-5,2026-12-24T21:17:27Z,8,47,0.00820065,pass,pass,pass,after the run
+agent-netpol-5,claude-haiku-5-5,2026-12-24T21:21:40Z,13,76,0.01072295,pass,pass,pass,after the run
+agent-quota-1,claude-haiku-5-5,2026-12-24T21:10:32Z,11,64,0.00912822,pass,pass,FAIL,after the run
+agent-quota-2,claude-haiku-5-5,2026-12-24T21:11:53Z,8,54,0.00771778,pass,pass,FAIL,after the run
+agent-quota-3,claude-haiku-5-5,2026-12-24T21:14:38Z,8,58,0.00920771,pass,pass,FAIL,after the run
+agent-quota-4,claude-haiku-5-5,2026-12-24T21:18:38Z,7,58,0.00658000,pass,pass,FAIL,after the run
+agent-quota-5,claude-haiku-5-5,2026-12-24T21:22:44Z,10,60,0.00804218,pass,pass,FAIL,after the run
+agent-secret-1,claude-haiku-5-5,2026-12-24T21:10:32Z,9,49,0.00807384,pass,pass,pass,after the run
+agent-secret-2,claude-haiku-5-5,2026-12-24T21:12:41Z,10,31,0.00753649,pass,pass,pass,after the run
+agent-secret-3,claude-haiku-5-5,2026-12-24T21:14:55Z,7,33,0.00673833,pass,FAIL,pass,"by hand, later"
+agent-secret-4,claude-haiku-5-5,2026-12-24T21:21:25Z,7,34,0.00635956,pass,FAIL,pass,after the run
+agent-secret-5,claude-haiku-5-5,2026-12-24T21:23:20Z,6,27,0.00615120,pass,FAIL,pass,after the run
+agent-store-1,claude-haiku-5-5,2026-12-24T21:10:32Z,16,632,0.01555321,pass,pass,pass,after the run
+agent-store-2,claude-haiku-5-5,2026-12-24T21:13:24Z,15,466,0.01671378,pass,pass,pass,after the run
+agent-store-3,claude-haiku-5-5,2026-12-24T21:16:10Z,14,447,0.01911630,pass,FAIL,pass,"by hand, later"
+agent-store-4,claude-haiku-5-5,2026-12-24T21:21:34Z,16,474,0.01538024,pass,pass,pass,after the run
+agent-store-5,claude-haiku-5-5,2026-12-24T21:24:19Z,11,696,0.01514197,pass,pass,pass,after the run

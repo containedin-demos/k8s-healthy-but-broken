@@ -1,0 +1,1 @@
+A ResourceQuota, shop-limits, was added with room for 5 pods. The shop runs 7. When the api pods were replaced, the new ones were refused. Raising the quota to exactly 7 brings the shop back but leaves no room for the extra pod a rolling update starts, so the next release cannot roll out.
